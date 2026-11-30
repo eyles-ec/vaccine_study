@@ -208,7 +208,7 @@ cohort_spec <- tribble(
          "#D99058",
          "#B284BE")),
   "IncidencePct",
-  25,
+  50,
   500,
   
 
@@ -219,7 +219,7 @@ cohort_spec <- tribble(
          "#D99058",
          "#B284BE")),
   "IncidencePct",
-  10,
+  15,
   50,
 
   
@@ -230,8 +230,8 @@ cohort_spec <- tribble(
          "#D99058",
          "#B284BE")),
   "IncidencePct",
-  2,
-  14,
+  3,
+  15,
   
   "C1",
   list(c("WestonDeprived", "NonWestonDeprived")),
@@ -239,7 +239,7 @@ cohort_spec <- tribble(
   list(c("#006D6F",
          "#702963")),
   "IncidencePct",
-  25,
+  50,
   500,
   
   "C2",
@@ -248,7 +248,7 @@ cohort_spec <- tribble(
   list(c("#006D6F",
          "#702963")),
   "IncidencePct",
-  10,
+  15,
   50,
   
   "C3",
@@ -257,8 +257,8 @@ cohort_spec <- tribble(
   list(c("#006D6F",
          "#702963")),
   "IncidencePct",
-  2,
-  14
+  3,
+  15
 )
 
 
