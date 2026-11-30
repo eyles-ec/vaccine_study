@@ -835,7 +835,7 @@ cf_output <- purrr::pmap(
       ))
     )
     
-    generate_counterfactual(
+    cf_treated <- generate_counterfactual(
       model = fit$model,
       data = fit$data,
       
@@ -851,26 +851,59 @@ cf_output <- purrr::pmap(
       remove_terms = remove_terms[[1]]
     )
     
+    cf_population <- generate_counterfactual(
+      model = fit$model,
+      data = fit$data,
+      
+      rows =
+        if (age == "C1") {
+          fit$data$period == 1
+        } else {
+          fit$data$outbreak == 1
+        },
+      
+      remove_terms = remove_terms[[1]]
+    )
+    
+    list(
+      treated = cf_treated,
+      population = cf_population
+    )
   }
 )
 
+#add in treated and whole population estimates, long format
 cf_summary <- purrr::map2_dfr(
   cf_output,
   seq_along(cf_output),
-  ~ tibble::tibble(
-    age = model_specs$age[.y],
-    comparison = paste(
-      model_specs$groups_to_include[[.y]],
-      collapse = " vs "
+  ~ bind_rows(
+    
+    tibble(
+      age = model_specs$age[.y],
+      comparison = paste(
+        model_specs$groups_to_include[[.y]],
+        collapse = " vs "
+      ),
+      estimand = "treated_group",
+      attributable = .x$treated$total_attributable,
+      lower_ci = .x$treated$total_attributable_lower,
+      upper_ci = .x$treated$total_attributable_upper
     ),
-    total_counterfactual = .x$total_counterfactual,
-    total_predicted = .x$total_predicted,
-    total_attributable = .x$total_attributable,
-    lower_ci = .x$total_attributable_lower,
-    upper_ci = .x$total_attributable_upper
+    
+    tibble(
+      age = model_specs$age[.y],
+      comparison = paste(
+        model_specs$groups_to_include[[.y]],
+        collapse = " vs "
+      ),
+      estimand = "population",
+      attributable = .x$population$total_attributable,
+      lower_ci = .x$population$total_attributable_lower,
+      upper_ci = .x$population$total_attributable_upper
+    )
+    
   )
 )
-
 #create results directory if it doesn't exist
 if (!dir.exists("./results")) {
   dir.create("./results", recursive = TRUE)
