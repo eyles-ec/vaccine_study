@@ -851,19 +851,19 @@ cf_output <- purrr::pmap(
       remove_terms = remove_terms[[1]]
     )
     
-    cf_population <- generate_counterfactual(
-      model = fit$model,
-      data = fit$data,
+    if(age == "C1"){
       
-      rows =
-        if (age == "C1") {
-          fit$data$period == 1
-        } else {
-          fit$data$outbreak == 1
-        },
+      cf_population <- NULL
       
-      remove_terms = remove_terms[[1]]
-    )
+    } else {
+      
+      cf_population <- generate_counterfactual(
+        model = fit$model,
+        data = fit$data,
+        rows =    fit$data$outbreak == 1,
+        remove_terms = remove_terms[[1]]
+      )
+    }
     
     list(
       treated = cf_treated,
@@ -876,9 +876,9 @@ cf_output <- purrr::pmap(
 cf_summary <- purrr::map2_dfr(
   cf_output,
   seq_along(cf_output),
-  ~ bind_rows(
-    
-    tibble(
+  ~{
+    #regular CF estimates 
+    treated_row <- tibble(
       age = model_specs$age[.y],
       comparison = paste(
         model_specs$groups_to_include[[.y]],
@@ -888,22 +888,35 @@ cf_summary <- purrr::map2_dfr(
       attributable = .x$treated$total_attributable,
       lower_ci = .x$treated$total_attributable_lower,
       upper_ci = .x$treated$total_attributable_upper
-    ),
-    
-    tibble(
-      age = model_specs$age[.y],
-      comparison = paste(
-        model_specs$groups_to_include[[.y]],
-        collapse = " vs "
-      ),
-      estimand = "population",
-      attributable = .x$population$total_attributable,
-      lower_ci = .x$population$total_attributable_lower,
-      upper_ci = .x$population$total_attributable_upper
     )
     
-  )
+    #for C1
+    population_row <- NULL
+    
+    #if it has an outbreak estimate, stick it in.
+    if (!is.null(.x$population)) {
+      
+      population_row <- tibble(
+        age = model_specs$age[.y],
+        comparison = paste(
+          model_specs$groups_to_include[[.y]],
+          collapse = " vs "
+        ),
+        estimand = "population",
+        attributable = .x$population$total_attributable,
+        lower_ci = .x$population$total_attributable_lower,
+        upper_ci = .x$population$total_attributable_upper
+      )
+    }
+    
+    bind_rows(
+      treated_row,
+      population_row
+    )
+  }
 )
+
+
 #create results directory if it doesn't exist
 if (!dir.exists("./results")) {
   dir.create("./results", recursive = TRUE)
